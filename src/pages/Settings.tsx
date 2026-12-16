@@ -1,0 +1,129 @@
+import { useRef, useState } from 'react'
+import { Download, Moon, Plus, RotateCcw, Trash2, Upload } from 'lucide-react'
+import { useStore } from '../store'
+import type { AppData, Category } from '../types'
+import { CURRENCIES, download, uid } from '../utils'
+import { demoData, emptyData } from '../seed'
+import { CatIcon, ColorPicker, ICONS, Modal, Tabs, Toggle } from '../components/ui'
+
+function CategoryModal({ c, onClose }: { c?: Category; onClose: () => void }) {
+  const { data, update, toast } = useStore()
+  const [f, setF] = useState<Category>(c ?? { id: uid(), name: '', kind: 'expense', color: '#7c6dff', icon: 'more' })
+  const used = c && data.transactions.some((t) => t.categoryId === c.id)
+  const save = () => {
+    if (!f.name.trim()) return
+    update((d) => void (d.categories = c ? d.categories.map((x) => (x.id === c.id ? f : x)) : [...d.categories, f]))
+    toast('Kategoriya saqlandi'); onClose()
+  }
+  const remove = () => {
+    update((d) => { d.categories = d.categories.filter((x) => x.id !== c!.id); d.budgets = d.budgets.filter((b) => b.categoryId !== c!.id) })
+    toast("Kategoriya o'chirildi"); onClose()
+  }
+  return (
+    <Modal title={c ? 'Kategoriyani tahrirlash' : 'Yangi kategoriya'} onClose={onClose} footer={<>
+      {c && !used && <button className="btn danger" style={{ marginRight: 'auto' }} onClick={remove}>O'chirish</button>}
+      <button className="btn" onClick={onClose}>Bekor qilish</button><button className="btn primary" onClick={save}>Saqlash</button></>}>
+      <div className="stack">
+        <Tabs value={f.kind} onChange={(k) => setF({ ...f, kind: k })} options={[{ value: 'expense', label: 'Xarajat' }, { value: 'income', label: 'Daromad' }]} />
+        <label className="field"><span>Nomi</span><input className="input" autoFocus value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
+        <div className="field"><span>Belgi</span>
+          <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
+            {Object.keys(ICONS).map((k) => (
+              <button key={k} type="button" onClick={() => setF({ ...f, icon: k })} style={{ border: 0, background: 'none', padding: 0, borderRadius: 14, outline: f.icon === k ? `2px solid ${f.color}` : 'none' }} aria-label={k}>
+                <CatIcon icon={k} color={f.color} size={36} />
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="field"><span>Rang</span><ColorPicker value={f.color} onChange={(col) => setF({ ...f, color: col })} /></div>
+        {used && <div className="small faint">Bu kategoriyada tranzaksiyalar bor, shuning uchun uni o'chirib bo'lmaydi.</div>}
+      </div>
+    </Modal>
+  )
+}
+
+export function Settings() {
+  const { data, setSettings, replace, toast } = useStore()
+  const s = data.settings
+  const file = useRef<HTMLInputElement>(null)
+  const [cat, setCat] = useState<Category | 'new' | null>(null)
+  const [confirm, setConfirm] = useState<'clear' | 'demo' | null>(null)
+
+  const exportJson = () => { download(`moliya-crm-zaxira-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data, null, 2)); toast('Zaxira nusxa yuklab olindi') }
+  const importJson = (f: File) => {
+    f.text().then((txt) => {
+      try {
+        const d = JSON.parse(txt) as AppData
+        if (!Array.isArray(d.transactions) || !Array.isArray(d.accounts)) throw new Error()
+        const base = emptyData()
+        replace({ ...base, ...d, settings: { ...base.settings, ...d.settings } })
+        toast('Ma\'lumotlar tiklandi')
+      } catch { toast('Fayl noto\'g\'ri formatda') }
+    })
+  }
+
+  return (
+    <div className="stack page" style={{ maxWidth: 900 }}>
+      <div className="card glass">
+        <div className="card-head"><h3>Ko'rinish va profil</h3></div>
+        <div className="stack">
+          <div className="row"><Moon size={18} className="faint" /><div className="grow"><b>Tungi rejim</b><div className="small faint">Liquid glass interfeys qorong'i fonda</div></div><Toggle on={s.theme === 'dark'} label="Tungi rejim" onChange={(v) => setSettings({ theme: v ? 'dark' : 'light' })} /></div>
+          <div className="form-grid">
+            <label className="field"><span>Ismingiz</span><input className="input" value={s.userName} onChange={(e) => setSettings({ userName: e.target.value })} /></label>
+            <label className="field"><span>Valyuta</span>
+              <select className="select input" value={s.currency} onChange={(e) => setSettings({ currency: e.target.value })}>
+                {Object.entries(CURRENCIES).map(([k, v]) => <option key={k} value={k}>{k} — {v.label}</option>)}
+              </select>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div className="card glass">
+        <div className="card-head"><h3>Kategoriyalar</h3><button className="btn sm" onClick={() => setCat('new')}><Plus /> Qo'shish</button></div>
+        {(['expense', 'income'] as const).map((k) => (
+          <div key={k} style={{ marginBottom: 12 }}>
+            <div className="faint small" style={{ margin: '4px 0 8px', fontWeight: 600 }}>{k === 'expense' ? 'XARAJAT' : 'DAROMAD'}</div>
+            <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
+              {data.categories.filter((c) => c.kind === k).map((c) => (
+                <button key={c.id} className="btn sm" onClick={() => setCat(c)} style={{ paddingLeft: 4 }}>
+                  <CatIcon icon={c.icon} color={c.color} size={24} /> {c.name}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="card glass">
+        <div className="card-head"><div><h3>Ma'lumotlar</h3><div className="sub">Barcha ma'lumotlar faqat shu brauzerda saqlanadi — hech qayerga yuborilmaydi</div></div></div>
+        <div className="row" style={{ flexWrap: 'wrap' }}>
+          <button className="btn" onClick={exportJson}><Download /> Zaxira nusxa (JSON)</button>
+          <button className="btn" onClick={() => file.current?.click()}><Upload /> Zaxiradan tiklash</button>
+          <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && importJson(e.target.files[0])} />
+          <button className="btn" onClick={() => setConfirm('demo')}><RotateCcw /> Namunaviy ma'lumotlar</button>
+          <button className="btn danger" onClick={() => setConfirm('clear')}><Trash2 /> Hammasini tozalash</button>
+        </div>
+      </div>
+
+      {cat && <CategoryModal c={cat === 'new' ? undefined : cat} onClose={() => setCat(null)} />}
+      {confirm && (
+        <Modal title={confirm === 'clear' ? "Hammasini o'chirish" : "Namunaviy ma'lumotlarni yuklash"} onClose={() => setConfirm(null)} footer={<>
+          <button className="btn" onClick={() => setConfirm(null)}>Bekor qilish</button>
+          <button className="btn primary" style={confirm === 'clear' ? { background: 'var(--red)', boxShadow: 'none' } : undefined} onClick={() => {
+            const next = confirm === 'clear' ? emptyData() : demoData()
+            replace({ ...next, settings: { ...next.settings, theme: s.theme, userName: s.userName, currency: s.currency } })
+            toast(confirm === 'clear' ? "Barcha ma'lumotlar o'chirildi" : "Namunaviy ma'lumotlar yuklandi")
+            setConfirm(null)
+          }}>{confirm === 'clear' ? "Ha, o'chirish" : 'Yuklash'}</button>
+        </>}>
+          <p className="muted" style={{ margin: 0 }}>
+            {confirm === 'clear'
+              ? `${data.transactions.length} ta tranzaksiya, ${data.accounts.length} ta hisob, maqsadlar va qarzlar butunlay o'chiriladi. Bu amalni ortga qaytarib bo'lmaydi — avval zaxira nusxa olishni tavsiya qilamiz.`
+              : "Joriy ma'lumotlaringiz namunaviy ma'lumotlar bilan almashtiriladi. Avval zaxira nusxa oling."}
+          </p>
+        </Modal>
+      )}
+    </div>
+  )
+}
