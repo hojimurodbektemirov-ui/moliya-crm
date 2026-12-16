@@ -34,7 +34,11 @@ export function emptyData(): AppData {
     goals: [],
     debts: [],
     recurring: [],
-    settings: { currency: 'UZS', theme: 'dark', userName: 'Xojimurod', sidebarCollapsed: false },
+    plans: [],
+    settings: {
+      currency: 'UZS', theme: 'dark', userName: 'Xojimurod', sidebarCollapsed: false,
+      look: 'aurora', accent: '#7c6dff', blur: 28, radius: 20, density: 'comfortable', motion: true, fontScale: 1, navMode: 'sidebar',
+    },
   }
 }
 
@@ -127,6 +131,15 @@ export function demoData(): AppData {
     { id: uid(), name: 'Ingliz tili kursi', amount: 600_000, categoryId: 'c-edu', accountId: 'a-card', day: 15, active: true },
     { id: uid(), name: 'Sport zal', amount: 350_000, categoryId: 'c-health', accountId: 'a-humo', day: 20, active: false },
   ]
+  d.plans = [
+    { id: uid(), title: 'iPhone 17 Pro', price: 16_500_000, stage: 'idea', priority: 'orta', categoryId: 'c-other', note: 'Kuzgi chegirmani kutish', createdAt: Date.now() - 9e8 },
+    { id: uid(), title: 'Kitob javoni', price: 1_200_000, stage: 'idea', priority: 'past', categoryId: 'c-home', createdAt: Date.now() - 8e8 },
+    { id: uid(), title: 'Noutbuk (MacBook Air)', price: 15_000_000, stage: 'saving', priority: 'yuqori', categoryId: 'c-edu', note: 'Ish uchun kerak', createdAt: Date.now() - 7e8 },
+    { id: uid(), title: 'Qishki kurtka', price: 1_400_000, stage: 'saving', priority: 'orta', categoryId: 'c-clothes', createdAt: Date.now() - 6e8 },
+    { id: uid(), title: 'Simsiz quloqchin', price: 850_000, stage: 'ready', priority: 'orta', categoryId: 'c-fun', createdAt: Date.now() - 5e8 },
+    { id: uid(), title: 'Sport poyabzal', price: 950_000, stage: 'bought', priority: 'past', categoryId: 'c-clothes', createdAt: Date.now() - 4e8 },
+  ]
+
   const cm = toISO(now).slice(0, 7)
   for (const r of d.recurring) if (r.active && r.day <= now.getDate()) r.lastPaid = cm
   return d

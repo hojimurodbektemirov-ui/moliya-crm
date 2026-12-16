@@ -69,11 +69,34 @@ export interface Recurring {
   lastPaid?: string // YYYY-MM
 }
 
+export type PlanStage = 'idea' | 'saving' | 'ready' | 'bought'
+
+export interface Plan {
+  id: string
+  title: string
+  price: number
+  stage: PlanStage
+  priority: 'past' | 'orta' | 'yuqori'
+  categoryId?: string
+  note?: string
+  createdAt: number
+}
+
+export type GlassLook = 'aurora' | 'muzlik' | 'billur' | 'sutli'
+
 export interface Settings {
   currency: string
   theme: 'dark' | 'light'
   userName: string
   sidebarCollapsed: boolean
+  look: GlassLook
+  accent: string
+  blur: number
+  radius: number
+  density: 'comfortable' | 'compact'
+  motion: boolean
+  fontScale: number
+  navMode: 'sidebar' | 'top'
 }
 
 export interface AppData {
@@ -85,6 +108,7 @@ export interface AppData {
   goals: Goal[]
   debts: Debt[]
   recurring: Recurring[]
+  plans: Plan[]
   settings: Settings
 }
 
@@ -96,5 +120,6 @@ export type Page =
   | 'goals'
   | 'debts'
   | 'recurring'
+  | 'plans'
   | 'reports'
   | 'settings'

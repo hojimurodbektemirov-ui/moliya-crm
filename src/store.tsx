@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { AppData, Settings } from './types'
 import { demoData, emptyData } from './seed'
+import { applyAppearance } from './appearance'
 
 const KEY = 'moliya-crm:v1'
 
@@ -10,7 +11,7 @@ function load(): AppData {
     if (raw) {
       const parsed = JSON.parse(raw) as AppData
       const base = emptyData()
-      return { ...base, ...parsed, settings: { ...base.settings, ...parsed.settings } }
+      return { ...base, ...parsed, plans: parsed.plans ?? demoData().plans, settings: { ...base.settings, ...parsed.settings } }
     }
   } catch {
     /* localStorage mavjud emas — xotirada ishlaymiz */
@@ -44,9 +45,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   }, [data])
 
-  useEffect(() => {
-    document.documentElement.dataset.theme = data.settings.theme
-  }, [data.settings.theme])
+  useEffect(() => applyAppearance(data.settings), [data.settings])
 
   const update = useCallback((fn: Updater) => {
     setData((prev) => {

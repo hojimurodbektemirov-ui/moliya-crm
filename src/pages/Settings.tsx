@@ -1,5 +1,8 @@
 import { useRef, useState } from 'react'
 import { Download, Moon, Plus, RotateCcw, Trash2, Upload } from 'lucide-react'
+import { flushSync } from 'react-dom'
+import { applyAppearance, LOOKS, PALETTES, themeWipe } from '../appearance'
+import type { GlassLook } from '../types'
 import { useStore } from '../store'
 import type { AppData, Category } from '../types'
 import { CURRENCIES, download, uid } from '../utils'
@@ -56,7 +59,7 @@ export function Settings() {
         const d = JSON.parse(txt) as AppData
         if (!Array.isArray(d.transactions) || !Array.isArray(d.accounts)) throw new Error()
         const base = emptyData()
-        replace({ ...base, ...d, settings: { ...base.settings, ...d.settings } })
+        replace({ ...base, ...d, plans: d.plans ?? [], settings: { ...base.settings, ...d.settings } })
         toast('Ma\'lumotlar tiklandi')
       } catch { toast('Fayl noto\'g\'ri formatda') }
     })
@@ -65,9 +68,76 @@ export function Settings() {
   return (
     <div className="stack page" style={{ maxWidth: 900 }}>
       <div className="card glass">
-        <div className="card-head"><h3>Ko'rinish va profil</h3></div>
+        <div className="card-head"><div><h3>Ko'rinish</h3><div className="sub">Har bir o'zgarish butun ilovaga darhol qo'llanadi</div></div>
+          <button className="btn sm" onClick={() => setSettings({ look: 'aurora', accent: '#7c6dff', blur: 28, radius: 20, density: 'comfortable', motion: true, fontScale: 1 })}><RotateCcw /> Asl holiga</button>
+        </div>
         <div className="stack">
-          <div className="row"><Moon size={18} className="faint" /><div className="grow"><b>Tungi rejim</b><div className="small faint">Liquid glass interfeys qorong'i fonda</div></div><Toggle on={s.theme === 'dark'} label="Tungi rejim" onChange={(v) => setSettings({ theme: v ? 'dark' : 'light' })} /></div>
+          <div>
+            <div className="field" style={{ marginBottom: 8 }}><span>Shisha uslubi</span></div>
+            <div className="look-grid">
+              {(Object.keys(LOOKS) as GlassLook[]).map((k) => (
+                <button key={k} className={`look-card ${s.look === k ? 'on' : ''}`} onClick={() => setSettings({ look: k })}>
+                  <div className="look-prev" style={{ background: LOOKS[k].preview }}><span style={{ background: k === 'sutli' ? 'rgba(255,255,255,.85)' : k === 'billur' ? 'rgba(255,255,255,.12)' : 'rgba(255,255,255,.3)', backdropFilter: 'blur(6px)' }} /></div>
+                  <b>{LOOKS[k].name}</b>
+                  <div className="small faint">{LOOKS[k].desc}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="setting-row">
+            <b>Asosiy rang</b>
+            <div className="row" style={{ flexWrap: 'wrap' }}>
+              {PALETTES.map((p) => (
+                <button key={p.color} className="btn sm" onClick={() => setSettings({ accent: p.color })} style={{ boxShadow: s.accent === p.color ? `0 0 0 2px ${p.color}` : 'none' }}>
+                  <i style={{ width: 14, height: 14, borderRadius: 5, background: p.color }} /> {p.name}
+                </button>
+              ))}
+              <label className="btn sm" style={{ position: 'relative' }} title="O'z rangingiz">
+                <i style={{ width: 14, height: 14, borderRadius: 5, background: 'conic-gradient(red, yellow, lime, cyan, blue, magenta, red)' }} /> O'zim tanlayman
+                <input type="color" value={s.accent} onChange={(e) => setSettings({ accent: e.target.value })} style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer' }} />
+              </label>
+            </div>
+            <span />
+          </div>
+          {([
+            ['Shisha xiraligi', 'blur', 0, 48, 1, 'px'],
+            ['Burchaklar yumaloqligi', 'radius', 6, 32, 1, 'px'],
+            ['Matn o\'lchami', 'fontScale', 0.9, 1.15, 0.05, '×'],
+          ] as const).map(([label, key, min, max, step, unit]) => {
+            const v = s[key] as number
+            return (
+              <div key={key} className="setting-row">
+                <b>{label}</b>
+                <input type="range" className="slider" min={min} max={max} step={step} value={v} aria-label={label}
+                  style={{ ['--p' as string]: `${((v - min) / (max - min)) * 100}%` }}
+                  onChange={(e) => setSettings({ [key]: Number(e.target.value) })} />
+                <span className="mono faint" style={{ width: 48, textAlign: 'right' }}>{key === 'fontScale' ? `${Math.round(v * 100)}%` : `${v}${unit}`}</span>
+              </div>
+            )
+          })}
+          <div className="setting-row">
+            <b>Zichlik</b>
+            <Tabs value={s.density} onChange={(v) => setSettings({ density: v })} options={[{ value: 'comfortable', label: 'Keng' }, { value: 'compact', label: 'Ixcham' }]} />
+            <span />
+          </div>
+          <div className="setting-row">
+            <b>Menyu joylashuvi</b>
+            <Tabs value={s.navMode} onChange={(v) => setSettings({ navMode: v })} options={[{ value: 'sidebar', label: 'Yon panel' }, { value: 'top', label: 'Yuqori tablar' }]} />
+            <span />
+          </div>
+          <div className="row"><Moon size={18} className="faint" /><div className="grow"><b>Tungi rejim</b><div className="small faint">Bosgan joyingizdan doira bo'lib ochiladi</div></div>
+            <Toggle on={s.theme === 'dark'} label="Tungi rejim" onChange={(v) => {
+              const next = { ...s, theme: v ? 'dark' as const : 'light' as const }
+              themeWipe(null, () => { applyAppearance(next); flushSync(() => setSettings({ theme: next.theme })) }, s.motion)
+            }} />
+          </div>
+          <div className="row"><span style={{ width: 18 }} /><div className="grow"><b>Animatsiyalar</b><div className="small faint">O'chirilsa, interfeys darhol almashadi</div></div><Toggle on={s.motion} label="Animatsiyalar" onChange={(v) => setSettings({ motion: v })} /></div>
+        </div>
+      </div>
+
+      <div className="card glass">
+        <div className="card-head"><h3>Profil</h3></div>
+        <div className="stack">
           <div className="form-grid">
             <label className="field"><span>Ismingiz</span><input className="input" value={s.userName} onChange={(e) => setSettings({ userName: e.target.value })} /></label>
             <label className="field"><span>Valyuta</span>
@@ -112,7 +182,7 @@ export function Settings() {
           <button className="btn" onClick={() => setConfirm(null)}>Bekor qilish</button>
           <button className="btn primary" style={confirm === 'clear' ? { background: 'var(--red)', boxShadow: 'none' } : undefined} onClick={() => {
             const next = confirm === 'clear' ? emptyData() : demoData()
-            replace({ ...next, settings: { ...next.settings, theme: s.theme, userName: s.userName, currency: s.currency } })
+            replace({ ...next, settings: { ...s } })
             toast(confirm === 'clear' ? "Barcha ma'lumotlar o'chirildi" : "Namunaviy ma'lumotlar yuklandi")
             setConfirm(null)
           }}>{confirm === 'clear' ? "Ha, o'chirish" : 'Yuklash'}</button>
