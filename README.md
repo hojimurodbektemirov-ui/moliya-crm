@@ -28,6 +28,11 @@
 npm install
 npm run dev          # http://localhost:5173
 npm run build        # dist/ — istalgan statik hostingga (Vercel, Netlify, GitHub Pages)
+```
+
+Jonli sayt: https://hojimurodbektemirov-ui.github.io/moliya-crm/ (har bir `main` push'da avtomatik yangilanadi)
+
+```bash
 npm run build:single # dist-single/index.html — bitta fayl, internetsiz ham ochiladi
 ```
 
