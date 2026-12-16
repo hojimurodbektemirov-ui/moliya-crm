@@ -96,7 +96,7 @@ export interface Settings {
   density: 'comfortable' | 'compact'
   motion: boolean
   fontScale: number
-  navMode: 'sidebar' | 'top'
+  navMode: 'sidebar' | 'dock' | 'top'
 }
 
 export interface AppData {
@@ -122,4 +122,6 @@ export type Page =
   | 'recurring'
   | 'plans'
   | 'reports'
+  | 'assistant'
+  | 'savings'
   | 'settings'

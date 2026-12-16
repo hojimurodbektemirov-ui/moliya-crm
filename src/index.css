@@ -516,3 +516,78 @@ kbd { font-family: inherit; font-size: 11px; font-weight: 600; line-height: 1; p
 .icon-btn.menu-search { display: none; }
 @media (max-width: 860px) { .icon-btn.menu-search { display: inline-grid; } .topbar { gap: 6px; } }
 @media (max-width: 1100px) { .search-trigger { min-width: 0; } .search-trigger kbd { display: none; } }
+
+/* ============ Suzuvchi dock ============ */
+.dock { display: none; }
+@media (min-width: 861px) {
+  [data-nav='dock'] .sidebar { display: none; }
+  [data-nav='dock'] .main, [data-nav='dock'] .app.collapsed .main { margin-left: 0; padding: 20px 28px 130px; max-width: 1480px; margin-inline: auto; }
+  [data-nav='dock'] .dock {
+    display: flex; align-items: flex-end; gap: 6px; position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 40;
+    padding: 8px 10px; border-radius: calc(var(--radius) + 8px); height: 66px;
+    background: color-mix(in srgb, var(--solid) 84%, transparent);
+    animation: dockIn 0.7s var(--spring) both;
+  }
+}
+@keyframes dockIn { from { transform: translate(-50%, 120%); opacity: 0; } }
+.dock-item {
+  position: relative; width: 48px; height: 48px; border-radius: calc(var(--radius-sm) + 2px); border: 1px solid transparent;
+  display: grid; place-items: center; color: var(--text-2); background: var(--input);
+  transform: scale(var(--s, 1)) translateY(calc((var(--s, 1) - 1) * -18px)); transform-origin: bottom center;
+  transition: transform 0.18s var(--ease), background 0.2s, color 0.2s; margin: 0 calc((var(--s, 1) - 1) * 14px);
+}
+.dock-item svg { width: 22px; height: 22px; }
+.dock-item:hover { color: var(--text); }
+.dock-item.active { color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 6px 18px rgba(var(--accent-rgb, 124,109,255), 0.45), inset 0 1px 0 rgba(255,255,255,0.35); }
+.dock-item.active::after { content: ''; position: absolute; bottom: -7px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.dock-tip { position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%) translateY(4px) scale(calc(1 / var(--s, 1))); white-space: nowrap; padding: 5px 10px; border-radius: 9px; font-size: 12px; font-weight: 600; background: var(--solid); border: 1px solid var(--border); color: var(--text); opacity: 0; pointer-events: none; transition: opacity 0.15s, transform 0.2s var(--ease); }
+.dock-item:hover .dock-tip { opacity: 1; transform: translateX(-50%) translateY(0) scale(calc(1 / var(--s, 1))); }
+.dock-badge { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; font-size: 10px; padding: 0 4px; }
+.dock-sep { width: 1px; height: 36px; background: var(--border-strong); margin: 0 4px 6px; align-self: flex-end; }
+
+.preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+.preset { border-radius: var(--radius-sm); border: 1px solid var(--border); padding: 6px; background: var(--input); text-align: left; transition: transform 0.25s var(--spring), box-shadow 0.25s; }
+.preset:hover { transform: translateY(-2px); }
+.preset.on { box-shadow: 0 0 0 2px var(--accent); }
+.preset-sw { height: 46px; border-radius: calc(var(--radius-sm) - 2px); position: relative; overflow: hidden; margin-bottom: 6px; }
+.preset-sw i { position: absolute; left: 10px; right: 10px; bottom: 8px; height: 14px; border-radius: 6px; }
+.preset b { font-size: 12px; }
+
+/* ============ Yordamchi (chat) ============ */
+.assistant-grid { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; }
+@media (max-width: 1100px) { .assistant-grid { grid-template-columns: 1fr; } }
+.chat { display: flex; flex-direction: column; height: calc(100vh - 150px); min-height: 520px; padding: 0; overflow: hidden; }
+.chat-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+.bot-ava { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: none; color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 6px 18px rgba(var(--accent-rgb, 124,109,255), 0.4); }
+.bot-ava.sm { width: 28px; height: 28px; border-radius: 9px; box-shadow: none; }
+.bot-ava.big { width: 64px; height: 64px; border-radius: 20px; margin-bottom: 12px; animation: float 4s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-6px); } }
+.live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); margin-right: 4px; vertical-align: 1px; }
+.chat-body { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.chat-empty { margin: auto; text-align: center; max-width: 420px; display: flex; flex-direction: column; align-items: center; }
+.chat-empty h3 { margin: 0 0 6px; }
+.bubble-row { display: flex; gap: 8px; align-items: flex-end; animation: pageIn 0.4s var(--ease); }
+.bubble-row.user { justify-content: flex-end; }
+.bubble { max-width: min(560px, 85%); padding: 10px 14px; border-radius: 18px; line-height: 1.55; }
+.bubble.user { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border-bottom-right-radius: 6px; box-shadow: 0 6px 18px rgba(var(--accent-rgb, 124,109,255), 0.3); }
+.bubble.bot { background: var(--input); border: 1px solid var(--border); border-bottom-left-radius: 6px; }
+.bubble.typing { display: flex; gap: 4px; padding: 14px 16px; }
+.bubble.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); animation: blink 1.2s infinite; }
+.bubble.typing i:nth-child(2) { animation-delay: 0.15s; } .bubble.typing i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes blink { 0%, 60%, 100% { opacity: 0.3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+.draft { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px; border-radius: var(--radius-sm); background: var(--glass-strong); border: 1px solid var(--border-strong); flex-wrap: wrap; animation: popIn 0.4s var(--spring); }
+.draft.added { border-color: var(--green); }
+.draft.cancelled { opacity: 0.6; }
+.chips-row { display: flex; gap: 6px; padding: 8px 14px 0; overflow-x: auto; scrollbar-width: none; }
+.chip-btn { flex: none; border: 1px solid var(--border-strong); background: var(--input); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; color: var(--text-2); transition: background 0.2s, color 0.2s, transform 0.2s var(--spring); }
+.chip-btn:hover { background: var(--accent-soft); color: var(--text); transform: translateY(-1px); }
+.composer { display: flex; gap: 8px; padding: 12px 14px 14px; align-items: flex-end; }
+.composer textarea { resize: none; height: 46px; padding: 12px 14px; line-height: 1.4; }
+.composer .send { width: 46px; height: 46px; padding: 0; border-radius: 14px; flex: none; }
+.composer .send:disabled { opacity: 0.45; cursor: default; }
+
+/* ============ Tejash markazi ============ */
+.split-bar { display: flex; height: 14px; gap: 4px; border-radius: 999px; overflow: hidden; }
+.split-bar i { display: block; height: 100%; border-radius: 999px; transition: flex-grow 0.8s var(--ease); }
+.sim-result { background: linear-gradient(135deg, rgba(34,197,94,0.22), rgba(var(--accent-rgb, 124,109,255),0.12)), var(--glass); }
+.sim-big { font-size: 38px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin: 4px 0 6px; color: var(--green); }

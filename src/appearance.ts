@@ -26,6 +26,21 @@ const mix = (hex: string, to: number, k: number) => {
   return `rgb(${m(r)}, ${m(g)}, ${m(b)})`
 }
 
+export interface Preset { name: string; theme: Settings['theme']; look: GlassLook; accent: string; blur: number; radius: number }
+/** Bir bosishda butun ilovani o'zgartiradigan tayyor mavzular */
+export const PRESETS: Preset[] = [
+  { name: 'Tungi binafsha', theme: 'dark', look: 'aurora', accent: '#7c6dff', blur: 28, radius: 20 },
+  { name: 'Samarqand', theme: 'dark', look: 'aurora', accent: '#0ea5e9', blur: 30, radius: 22 },
+  { name: 'Shimoliy muz', theme: 'dark', look: 'muzlik', accent: '#38bdf8', blur: 40, radius: 24 },
+  { name: 'Zumrad tun', theme: 'dark', look: 'billur', accent: '#10b981', blur: 18, radius: 18 },
+  { name: 'Lola', theme: 'dark', look: 'billur', accent: '#f43f5e', blur: 20, radius: 26 },
+  { name: 'Grafit', theme: 'dark', look: 'sutli', accent: '#a3a3a3', blur: 12, radius: 12 },
+  { name: 'Tong shafaqi', theme: 'light', look: 'aurora', accent: '#f97316', blur: 28, radius: 22 },
+  { name: 'Osmon', theme: 'light', look: 'muzlik', accent: '#2563eb', blur: 36, radius: 20 },
+  { name: 'Paxta', theme: 'light', look: 'sutli', accent: '#0d9488', blur: 16, radius: 16 },
+  { name: 'Anor', theme: 'light', look: 'billur', accent: '#db2777', blur: 22, radius: 28 },
+]
+
 /** Sozlamalarni CSS o'zgaruvchilari va data-* atributlari sifatida <html> ga qo'llaydi */
 export function applyAppearance(s: Settings) {
   const el = document.documentElement

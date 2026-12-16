@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Download, Moon, Plus, RotateCcw, Trash2, Upload } from 'lucide-react'
 import { flushSync } from 'react-dom'
-import { applyAppearance, LOOKS, PALETTES, themeWipe } from '../appearance'
+import { applyAppearance, LOOKS, PALETTES, PRESETS, themeWipe } from '../appearance'
 import type { GlassLook } from '../types'
 import { useStore } from '../store'
 import type { AppData, Category } from '../types'
@@ -73,6 +73,26 @@ export function Settings() {
         </div>
         <div className="stack">
           <div>
+            <div className="field" style={{ marginBottom: 8 }}><span>Tayyor mavzular — bir bosishda</span></div>
+            <div className="preset-grid">
+              {PRESETS.map((p) => {
+                const on = s.theme === p.theme && s.look === p.look && s.accent === p.accent
+                return (
+                  <button key={p.name} className={`preset ${on ? 'on' : ''}`} onClick={(e) => {
+                    const next = { ...s, theme: p.theme, look: p.look, accent: p.accent, blur: p.blur, radius: p.radius }
+                    const apply = () => { applyAppearance(next); flushSync(() => setSettings({ theme: p.theme, look: p.look, accent: p.accent, blur: p.blur, radius: p.radius })) }
+                    if (p.theme !== s.theme) themeWipe(e, apply, s.motion); else apply()
+                  }}>
+                    <div className="preset-sw" style={{ background: p.theme === 'dark' ? `radial-gradient(circle at 20% 20%, ${p.accent}88, transparent 60%), #0d0f1c` : `radial-gradient(circle at 20% 20%, ${p.accent}66, transparent 60%), #eef0f8` }}>
+                      <i style={{ background: p.look === 'sutli' ? (p.theme === 'dark' ? '#2a2930' : '#fff') : 'rgba(255,255,255,.22)', border: '1px solid rgba(255,255,255,.35)' }} />
+                    </div>
+                    <b>{p.name}</b>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+          <div>
             <div className="field" style={{ marginBottom: 8 }}><span>Shisha uslubi</span></div>
             <div className="look-grid">
               {(Object.keys(LOOKS) as GlassLook[]).map((k) => (
@@ -122,7 +142,9 @@ export function Settings() {
           </div>
           <div className="setting-row">
             <b>Menyu joylashuvi</b>
-            <Tabs value={s.navMode} onChange={(v) => setSettings({ navMode: v })} options={[{ value: 'sidebar', label: 'Yon panel' }, { value: 'top', label: 'Yuqori tablar' }]} />
+            <Tabs value={s.navMode === 'sidebar' ? (s.sidebarCollapsed ? 'collapsed' : 'sidebar') : s.navMode}
+              onChange={(v) => setSettings(v === 'collapsed' ? { navMode: 'sidebar', sidebarCollapsed: true } : v === 'sidebar' ? { navMode: 'sidebar', sidebarCollapsed: false } : { navMode: v })}
+              options={[{ value: 'sidebar', label: 'Ochiq panel' }, { value: 'collapsed', label: "Yig'ilgan" }, { value: 'dock', label: 'Suzuvchi dock' }, { value: 'top', label: 'Yuqori tablar' }]} />
             <span />
           </div>
           <div className="row"><Moon size={18} className="faint" /><div className="grow"><b>Tungi rejim</b><div className="small faint">Bosgan joyingizdan doira bo'lib ochiladi</div></div>

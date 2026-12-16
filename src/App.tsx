@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   BarChart3, ChevronLeft, CircleCheck, Flag, HandCoins, LayoutDashboard, Menu, Moon, Plus, Receipt, Repeat,
-  Search, Settings as Cog, ShoppingBag, Sun, Target, TrendingUp, Wallet, type LucideIcon,
+  Bot, PiggyBank, Search, Settings as Cog, ShoppingBag, Sun, Target, TrendingUp, Wallet, type LucideIcon,
 } from 'lucide-react'
 import { flushSync } from 'react-dom'
 import { applyAppearance, themeWipe } from './appearance'
 import { CommandPalette } from './components/CommandPalette'
 import { NotificationBell } from './components/Notifications'
 import { Plans } from './pages/Plans'
+import { Assistant } from './pages/Assistant'
+import { Savings } from './pages/Savings'
+import { Dock } from './components/Dock'
 import { StoreProvider, useStore } from './store'
 import type { Page, Transaction, TxKind } from './types'
 import { currentMonth, today } from './utils'
@@ -26,6 +29,7 @@ import { Settings } from './pages/Settings'
 const NAV: { section?: string; key: Page; label: string; icon: LucideIcon; sub: string }[] = [
   { section: 'Asosiy', key: 'dashboard', label: 'Boshqaruv paneli', icon: LayoutDashboard, sub: "Moliyaviy holatingiz bir qarashda" },
   { key: 'transactions', label: 'Tranzaksiyalar', icon: Receipt, sub: 'Barcha daromad va xarajatlar' },
+  { key: 'assistant', label: 'Yordamchi', icon: Bot, sub: 'Savol bering yoki xarajatni oddiy so\'z bilan yozing' },
   { key: 'accounts', label: 'Hisoblar', icon: Wallet, sub: 'Kartalar, naqd pul va jamg\'armalar' },
   { section: 'Rejalashtirish', key: 'budgets', label: 'Byudjet', icon: Target, sub: 'Oylik limitlar va nazorat' },
   { key: 'goals', label: 'Maqsadlar', icon: Flag, sub: "Orzular uchun pul yig'ish" },
@@ -33,6 +37,7 @@ const NAV: { section?: string; key: Page; label: string; icon: LucideIcon; sub: 
   { key: 'recurring', label: "Doimiy to'lovlar", icon: Repeat, sub: 'Obunalar, ijara va kommunal' },
   { key: 'debts', label: 'Qarzlar', icon: HandCoins, sub: 'Kimga berdim, kimdan oldim' },
   { section: 'Tahlil', key: 'reports', label: 'Hisobotlar', icon: BarChart3, sub: 'Chuqur tahlil va trendlar' },
+  { key: 'savings', label: 'Tejash markazi', icon: PiggyBank, sub: 'Qayerda tejash mumkin va bu nima beradi' },
   { key: 'settings', label: 'Sozlamalar', icon: Cog, sub: 'Profil, kategoriyalar va zaxira' },
 ]
 
@@ -167,10 +172,15 @@ function Shell() {
           {page === 'recurring' && <Recurring />}
           {page === 'debts' && <Debts />}
           {page === 'reports' && <Reports />}
+          {page === 'assistant' && <Assistant go={go} />}
+          {page === 'savings' && <Savings />}
           {page === 'settings' && <Settings />}
         </div>
       </main>
 
+      <Dock items={NAV} page={page} go={go} badges={badges} extra={
+        <button className="dock-item" onClick={(e) => toggleTheme(e)} aria-label="Rejimni almashtirish">{s.theme === 'dark' ? <Sun /> : <Moon />}<span className="dock-tip">{s.theme === 'dark' ? 'Kunduzgi rejim' : 'Tungi rejim'}</span></button>
+      } />
       <button className="fab" onClick={() => setTx({ kind: 'expense' })} aria-label="Tranzaksiya qo'shish"><Plus size={26} /></button>
       {palette && <CommandPalette onClose={() => setPalette(false)} nav={NAV} go={go} addTx={(k) => setTx({ kind: k })} editTx={(t) => setTx({ tx: t })} toggleTheme={() => toggleTheme()} />}
       {tx && <TxModal tx={tx.tx} defaultKind={tx.kind} onClose={() => setTx(null)} />}
